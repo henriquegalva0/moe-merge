@@ -6,12 +6,59 @@ Treinamos especialistas em domínios diferentes e os combinamos. Algumas camadas
 
 **Pergunta:** o conflito entre pesos indica quais camadas especializar, de forma consistente entre BERT, RoBERTa e DeBERTa?
 
+## Estrutura do repositório
+
+```
+moe-merge/
+├── data/
+│   └── main/
+│       └── concatenated.csv     # dados brutos do Kaggle (não versionar)
+├── docs/
+│   ├── steps/
+│   │   ├── etapa-1.md           # Etapa A: piloto (seed 0), roteador, scripts de IC e figuras
+│   │   ├── etapa-2.md           # Etapa B: rodadas completas (seeds 0–2) e primeiros textos
+│   │   └── etapa-3.md           # Etapa C: teste das hipóteses, relatório e slides
+│   ├── relatorio.placeholder    # lugar do relatório final
+│   └── slides.placeholder       # lugar dos slides
+├── scripts/
+│   ├── src/
+│   │   ├── router.py            # roteador TF-IDF + regressão logística → rotas.csv
+│   │   ├── bootstrap.py         # Macro-F1, H1–H3 e IC de 95% → linha da Tabela 2
+│   │   └── figures.py           # Figura 1 (conflito por camada) e Figura 2 (Macro-F1)
+│   └── train/
+│       ├── test/                # piloto de cada família (Etapa A)
+│       │   ├── t_bertimbau.py
+│       │   ├── t_xlmroberta.py
+│       │   └── t_mdeberta.py
+│       └── main/                # rodadas completas de cada família (Etapa B)
+│           ├── m_bertimbau.py
+│           ├── m_xlmroberta.py
+│           └── m_mdeberta.py
+└── README.md
+```
+
+- **`docs/steps/`**: o plano de trabalho por etapa, com responsáveis, regras comuns (divisão dos dados, configuração de treino, sorteios, nomes das configurações) e entregas.
+- **`scripts/train/`**: um script por família (`bertimbau`, `xlmroberta`, `mdeberta`). Os de `test/` rodam o piloto; os de `main/` treinam os especialistas, calculam o conflito, fazem a fusão e geram as predições.
+- **`scripts/src/`**: ferramentas compartilhadas entre as famílias.
+
+**Saídas** (combinadas na Etapa A; ficam no Drive, não no repositório):
+
+| Arquivo | Gerado por | Colunas |
+|---|---|---|
+| `preds_<familia>.csv` | `scripts/train/` | `seed, config, dominio, idx, y, pred` |
+| `conflito_<familia>.csv` | `scripts/train/` | `seed, camada, conflito` |
+| `rotas.csv` | `router.py` | `dominio, idx, dominio_previsto` |
+| `especialistas/<familia>/seed<s>/<dominio>.pt` | `scripts/train/` | pesos em fp16 |
+
+`<familia>` é `bert`, `roberta` ou `deberta`; `<dominio>` é `b2w`, `apps` ou `movies`.
+
 ## Dados
 
 - **X:** texto de uma avaliação em português.
 - **Y:** sentimento. 0 = negativo (1–2 estrelas), 1 = positivo (4–5 estrelas). Avaliações de 3 estrelas são excluídas.
 - **Domínios:** produtos (B2W), filmes (UTLC-Movies) e aplicativos (UTLC-Apps).
 - **Por domínio:** 20 mil textos de treino, 2 mil de validação e 5 mil de teste, com classes balanceadas e sem duplicatas.
+- **Fonte:** "concatenated.csv" em [ptbr-sentiment-analysis-datasets](https://www.kaggle.com/datasets/fredericods/ptbr-sentiment-analysis-datasets), no Kaggle.
 
 ## Modelos
 
