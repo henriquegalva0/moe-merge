@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-Para cada família de *encoder*, treinamos um especialista por domínio (produtos, aplicativos e filmes) a partir do mesmo ponto de partida. Em seguida, medimos o conflito entre os pesos dos especialistas em cada camada, fundimos os três por média e montamos modelos híbridos em que algumas camadas mantêm uma FFN por domínio. Um roteador escolhe qual especialista atende cada texto. O mesmo procedimento é repetido em 3 *seeds* e nas 3 famílias, e as configurações são comparadas pelo Macro-F1, com intervalos de confiança por *bootstrap* pareado.
+Para cada família de *encoder*, treinamos um especialista por domínio (produtos, aplicativos e filmes) a partir do mesmo ponto de partida. Em seguida, medimos o conflito entre os pesos dos especialistas em cada camada, fundimos os três por média (Wortsman et al., 2022) e montamos modelos híbridos em que algumas camadas mantêm uma FFN por domínio, como no Branch-Train-MiX (Sukhbaatar et al., 2024), mas só em parte das camadas. Um roteador escolhe qual especialista atende cada texto. O mesmo procedimento é repetido em 3 *seeds* e nas 3 famílias, e as configurações são comparadas pelo Macro-F1, com intervalos de confiança por *bootstrap* pareado.
 
 O fluxo para uma família e uma *seed*:
 
@@ -14,7 +14,7 @@ O fluxo para uma família e uma *seed*:
 
 ## Modelos
 
-Usamos as versões *base* de três famílias: BERTimbau (`neuralmind/bert-base-portuguese-cased`), XLM-RoBERTa (`FacebookAI/xlm-roberta-base`) e mDeBERTa-v3 (`microsoft/mdeberta-v3-base`). As três têm 12 camadas no *encoder*, dimensão oculta 768 e a mesma FFN em cada camada: uma camada linear de 768 para 3.072 (`intermediate.dense`) e outra de 3.072 para 768 (`output.dense`), com 4.722.432 parâmetros por camada. Sobre o *encoder*, usamos a cabeça de classificação padrão de cada família na biblioteca Transformers, com duas saídas. A contagem de parâmetros de cada modelo e dos híbridos está na seção de Dados e em `docs/parametros.txt`.
+Usamos as versões *base* de três famílias: BERTimbau (Souza, Nogueira e Lotufo, 2020; `neuralmind/bert-base-portuguese-cased`), XLM-RoBERTa (Conneau et al., 2020; `FacebookAI/xlm-roberta-base`) e mDeBERTa-v3 (He, Gao e Chen, 2023; `microsoft/mdeberta-v3-base`). As três têm 12 camadas no *encoder*, dimensão oculta 768 e a mesma FFN em cada camada: uma camada linear de 768 para 3.072 (`intermediate.dense`) e outra de 3.072 para 768 (`output.dense`), com 4.722.432 parâmetros por camada. Sobre o *encoder*, usamos a cabeça de classificação padrão de cada família na biblioteca Transformers, com duas saídas. A contagem de parâmetros de cada modelo e dos híbridos está na seção de Dados e em `docs/parametros.txt`.
 
 ## Treino dos especialistas
 
@@ -37,7 +37,7 @@ Cada especialista é salvo em fp16 (`especialistas/<familia>/seed<s>/<dominio>.p
 
 ## Conflito entre pesos
 
-O vetor de tarefa de um especialista na camada *i* é o quanto a FFN dessa camada mudou no ajuste:
+O vetor de tarefa (Ilharco et al., 2023) de um especialista na camada *i* é o quanto a FFN dessa camada mudou no ajuste:
 
 τ_d⁽ⁱ⁾ = θ_d⁽ⁱ⁾ − θ₀⁽ⁱ⁾
 
@@ -51,7 +51,7 @@ O cosseno vai de −1 a 1, e o conflito vai de 0 a 2. Conflito perto de 0 indica
 
 **Fusão (k = 0).** θ̄ é a média simples dos três especialistas em todos os parâmetros: *embeddings*, atenção, *LayerNorm*, FFNs e cabeça de classificação.
 
-**Híbrido.** Dado um conjunto S de k camadas, o modelo usado para um texto atribuído ao domínio *d* tem os pesos de θ̄, exceto as FFNs das camadas em S, que voltam a ser as do especialista *d*. Atenção, *embeddings* e cabeça continuam fundidos. Com k = 12, todas as FFNs são separadas. O roteamento é *top-1*: cada texto usa um único especialista. Na implementação, os textos são agrupados pelo domínio atribuído, e cada grupo é avaliado com o modelo montado para aquele domínio. Com roteamento *top-1*, isso é equivalente ao MoE.
+**Híbrido.** Dado um conjunto S de k camadas, o modelo usado para um texto atribuído ao domínio *d* tem os pesos de θ̄, exceto as FFNs das camadas em S, que voltam a ser as do especialista *d*. Atenção, *embeddings* e cabeça continuam fundidos. Com k = 12, todas as FFNs são separadas. O roteamento é *top-1* (Fedus, Zoph e Shazeer, 2022), mas por texto, e não por *token*: cada texto usa um único especialista. Na implementação, os textos são agrupados pelo domínio atribuído, e cada grupo é avaliado com o modelo montado para aquele domínio. Com roteamento *top-1*, isso é equivalente ao MoE.
 
 ## Roteador
 
@@ -85,13 +85,13 @@ Os sorteios são os mesmos em todas as famílias e *seeds* (`np.random.default_r
 
 ## Intervalos de confiança e decisão
 
-Usamos *bootstrap* pareado com 1.000 reamostras. Cada reamostra sorteia, com reposição, os textos do conjunto avaliado (pares `dominio, idx`). Em uma mesma reamostra, os textos sorteados são os mesmos em todas as configurações e *seeds*; por isso, as comparações entre configurações são pareadas. Em cada reamostra, calculamos o Macro-F1 de cada *seed* e configuração, tiramos a média entre as *seeds* e só então a estatística da hipótese. O IC de 95% vai do percentil 2,5 ao 97,5. A estimativa pontual é a dos dados originais. Uma reamostra em que a recuperação fica indefinida conta contra a hipótese, alargando o IC.
+Usamos *bootstrap* pareado (Koehn, 2004; Berg-Kirkpatrick, Burkett e Klein, 2012; Dror et al., 2018) com 1.000 reamostras. Cada reamostra sorteia, com reposição, os textos do conjunto avaliado (pares `dominio, idx`). Em uma mesma reamostra, os textos sorteados são os mesmos em todas as configurações e *seeds*; por isso, as comparações entre configurações são pareadas. Em cada reamostra, calculamos o Macro-F1 de cada *seed* e configuração, tiramos a média entre as *seeds* e só então a estatística da hipótese. O IC de 95% vai do percentil 2,5 ao 97,5. A estimativa pontual é a dos dados originais. Uma reamostra em que a recuperação fica indefinida conta contra a hipótese, alargando o IC.
 
 Limiares: H1 ≥ 0,5; H2 ≥ 1 p.p.; H3 ≥ 90%. Uma hipótese é **confirmada** em uma família se todo o IC está acima do limiar, **refutada** se todo o IC está abaixo e **inconclusiva** se o IC cruza o limiar. Ela generaliza neste estudo apenas se for confirmada nas três famílias. H1 é tratada como exploratória, pois cada família tem só 12 camadas.
 
 ## Implementação e reprodução
 
-Os scripts estão em `scripts/`: `router.py` (roteador), `train/test/t_<modelo>.py` (pilotos), `train/main/m_<modelo>.py` (rodadas completas), `bootstrap.py` (H1, H2 e H3), `tabelas.py` (Tabelas 1 e 2) e `figures.py` (figuras). O `scripts/rodar_tudo.sh` executa tudo nessa ordem. Os scripts de treino das três famílias são iguais, exceto pelo nome do modelo e da família. Tudo rodou em uma GPU [a preencher com `logs/ambiente.txt`: modelo da GPU, versões do PyTorch e da Transformers e tempo total].
+Os scripts estão em `scripts/`: `router.py` (roteador), `train/test/t_<modelo>.py` (pilotos), `train/main/m_<modelo>.py` (rodadas completas), `bootstrap.py` (H1, H2 e H3), `tabelas.py` (Tabelas 1 e 2, em `tabelas.md` e na planilha `Tabelas_1_e_2.xlsx`) e `figures.py` (figuras). O `scripts/rodar_tudo.sh` executa tudo nessa ordem. Os scripts de treino das três famílias são iguais, exceto pelo nome do modelo e da família. Tudo rodou em uma GPU [a preencher com `logs/ambiente.txt`: modelo da GPU, versões do PyTorch e da Transformers e tempo total].
 
 ## Desvios do plano e decisões não fixadas
 
@@ -100,3 +100,11 @@ Os scripts estão em `scripts/`: `router.py` (roteador), `train/test/t_<modelo>.
 3. **Épocas.** O plano dizia "até 3 épocas". Treinamos as 3 épocas completas, sem parada antecipada, para que todos os especialistas tenham o mesmo orçamento de treino e vetores de tarefa comparáveis.
 4. **Conflito a partir dos pesos em fp16.** Nas rodadas completas, o conflito é calculado com os especialistas lidos dos arquivos em fp16. No piloto, ele foi calculado com os pesos em fp32. [a preencher: maior diferença entre os dois na *seed* 0, mostrada no resumo do `rodar_tudo.sh`.]
 5. **H1 sem subtrair `k0`.** Pelo motivo dado em Métricas, isso não muda o resultado.
+
+## Referências desta seção
+
+As demais citações desta seção (Conneau et al., 2020; Fedus, Zoph e Shazeer, 2022; He, Gao e Chen, 2023; Ilharco et al., 2023; Souza, Nogueira e Lotufo, 2020; Sukhbaatar et al., 2024; Wortsman et al., 2022) já estão na lista da Introdução.
+
+- Berg-Kirkpatrick, T.; Burkett, D.; Klein, D. (2012). An Empirical Investigation of Statistical Significance in NLP. EMNLP-CoNLL 2012. https://aclanthology.org/D12-1091
+- Dror, R.; Baumer, G.; Shlomov, S.; Reichart, R. (2018). The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing. ACL 2018. https://aclanthology.org/P18-1128
+- Koehn, P. (2004). Statistical Significance Tests for Machine Translation Evaluation. EMNLP 2004. https://aclanthology.org/W04-3250
