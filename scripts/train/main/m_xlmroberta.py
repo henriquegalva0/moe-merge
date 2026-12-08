@@ -49,17 +49,19 @@ def carregar(seed):
     return AutoModelForSequenceClassification.from_pretrained(BASE, num_labels=2)
 
 
-def treinar(dados, seed):
+def treinar(dados, seed, fp16=FP16):
     model = carregar(seed).to(DEV).train()
     opt = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=0.01)
-    scaler = torch.amp.GradScaler(enabled=FP16)
+    scaler = torch.amp.GradScaler(enabled=fp16)
     for _ in range(3):
         dados = dados.iloc[torch.randperm(len(dados)).numpy()]
         for i in range(0, len(dados), 32):
             b = dados.iloc[i:i + 32]
-            with torch.autocast(DEV, dtype=torch.float16, enabled=FP16):
+            with torch.autocast(DEV, dtype=torch.float16, enabled=fp16):
                 loss = model(**lote(b.review_text), labels=torch.tensor(b.polarity.values, device=DEV)).loss
-            assert not loss.isnan(), 'loss NaN: use FP16 = False'
+            if loss.isnan():  # fp16 instável: o chamador treina de novo em fp32
+                assert fp16, 'loss NaN sem fp16'
+                return None
             opt.zero_grad()
             scaler.scale(loss).backward()
             scaler.step(opt)
@@ -98,7 +100,7 @@ for seed in SEEDS:
         if arq.exists():
             E[d] = {k: v.float() for k, v in torch.load(arq).items()}
         else:
-            E[d] = treinar(treino[d], seed)
+            E[d] = treinar(treino[d], seed) or treinar(treino[d], seed, False)
             torch.save({k: v.half() for k, v in E[d].items()}, arq)
 
     if not CONFLITO.exists() or seed not in pd.read_csv(CONFLITO).seed.values:
