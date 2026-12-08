@@ -1,0 +1,35 @@
+Arquivo: dados/concatenated.csv
+Linhas totais: 2786092
+Colunas: ['dataset', 'original_index', 'review_text', 'review_text_processed', 'review_text_tokenized', 'polarity', 'rating', 'kfold_polarity', 'kfold_rating']
+
+Valores da coluna de domínio ('dataset'):
+dataset
+utlc_movies    1487449
+utlc_apps      1039535
+b2w             132373
+buscape          84991
+olist            41744
+
+Valores de polarity (bruto):
+polarity
+0.0     409629
+1.0    1976535
+NaN     399928
+
+Após dropna(review_text, polarity): 2386163
+Textos vazios (só espaço): 17
+
+Sem duplicatas de review_text, POR DOMÍNIO (o que a divisão do grupo usa):
+- b2w: dataset=['b2w'] | n=113655 | por classe: {0: 34429, 1: 79226} | classe 1 negativo=1 | mínimo=34429 | OK
+- apps: dataset=['utlc_apps'] | n=745122 | por classe: {0: 206719, 1: 538403} | classe 1 negativo=1 | mínimo=206719 | OK
+- movies: dataset=['utlc_movies'] | n=1111708 | por classe: {0: 129960, 1: 981748} | classe 1 negativo=1 | mínimo=129960 | OK
+Mínimo de 13.500 por classe em todos os domínios: SIM
+
+Sem duplicatas no arquivo INTEIRO (informativo):
+                size  negativos  positivos
+dataset                                   
+b2w           113655      34429      79226
+buscape        67008       6637      60371
+olist          32747      10895      21852
+utlc_apps     745122     206719     538403
+utlc_movies  1107699     129435     978264

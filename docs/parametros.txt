@@ -1,0 +1,24 @@
+== BERTimbau-base (neuralmind/bert-base-portuguese-cased, pytorch_model.bin)
+  parâmetros no arquivo: 108,923,136
+  embeddings + fora do encoder: 23,868,672 | encoder (12 camadas): 85,054,464 | por camada: 7,087,872
+  FFN por camada (intermediate + output): 4,722,432 | nas 12 camadas: 56,669,184
+  híbrido k=4 (2 cópias extras em 4 camadas): +37,779,456 = 146,702,592 (34.68%)
+  híbrido k=12: +113,338,368 = 222,261,504
+  fora do modelo usado: ['cls.predictions.bias', 'cls.predictions.decoder.weight', 'cls.predictions.transform.LayerNorm.bias', 'cls.predictions.transform.LayerNorm.weight', 'cls.predictions.transform.dense.bias', 'cls.predictions.transform.dense.weight', 'cls.seq_relationship.bias', 'cls.seq_relationship.weight']
+
+== XLM-RoBERTa-base (FacebookAI/xlm-roberta-base, model.safetensors)
+  parâmetros no arquivo: 278,043,648
+  embeddings + fora do encoder: 192,989,184 | encoder (12 camadas): 85,054,464 | por camada: 7,087,872
+  FFN por camada (intermediate + output): 4,722,432 | nas 12 camadas: 56,669,184
+  híbrido k=4 (2 cópias extras em 4 camadas): +37,779,456 = 315,823,104 (13.59%)
+  híbrido k=12: +113,338,368 = 391,382,016
+  fora do modelo usado: ['lm_head.bias', 'lm_head.dense.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.bias', 'lm_head.layer_norm.weight']
+
+== mDeBERTa-v3-base (microsoft/mdeberta-v3-base, pytorch_model.bin)
+  parâmetros no arquivo: 278,611,968
+  embeddings + fora do encoder: 193,557,504 | encoder (12 camadas): 85,054,464 | por camada: 7,087,872
+  FFN por camada (intermediate + output): 4,722,432 | nas 12 camadas: 56,669,184
+  híbrido k=4 (2 cópias extras em 4 camadas): +37,779,456 = 316,391,424 (13.56%)
+  híbrido k=12: +113,338,368 = 391,950,336
+  fora do modelo usado: ['deberta.embeddings.position_embeddings._weight', 'deberta.embeddings.word_embeddings._weight', 'lm_predictions.lm_head.LayerNorm.bias', 'lm_predictions.lm_head.LayerNorm.weight', 'lm_predictions.lm_head.bias', 'lm_predictions.lm_head.dense.bias', 'lm_predictions.lm_head.dense.weight', 'mask_predictions.LayerNorm.bias', 'mask_predictions.LayerNorm.weight', 'mask_predictions.classifier.bias', 'mask_predictions.classifier.weight', 'mask_predictions.dense.bias', 'mask_predictions.dense.weight']
+
