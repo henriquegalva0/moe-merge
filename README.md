@@ -67,7 +67,7 @@ Tudo de uma vez, nesta ordem: `bash scripts/rodar_tudo.sh`. Ele grava um log por
 3. Roteador: `python scripts/src/router.py` gera `rotas.csv`.
 4. Pilotos (seed 0): `python scripts/train/test/t_<modelo>.py` para `bertimbau`, `xlmroberta` e `mdeberta`. Cada um mostra `k12 − k0` na validação; anote os três.
 5. Rodadas completas: `python scripts/train/main/m_<modelo>.py`. Elas usam os especialistas da seed 0 já salvos pelo piloto. Se pararem no meio, rode de novo: especialista salvo não é treinado outra vez.
-6. Tabela 2: `python scripts/src/bootstrap.py preds_<familia>.csv conflito_<familia>.csv rotas.csv` para cada família. As Tabelas 1 e 2 completas, com a linha Decisão: `python scripts/src/tabelas.py` gera `tabelas.md`.
+6. Tabela 2: `python scripts/src/bootstrap.py preds_<familia>.csv conflito_<familia>.csv rotas.csv` para cada família. As Tabelas 1 e 2 completas, com a linha Decisão: `python scripts/src/tabelas.py` gera `tabelas.md` e preenche a planilha `Tabelas_1_e_2.xlsx`.
 7. Figuras: `python scripts/src/figures.py .`
 8. Testes: `pytest tests`.
 

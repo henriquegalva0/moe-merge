@@ -75,6 +75,11 @@ done
 passo completo_bert    $PY scripts/train/main/m_bertimbau.py
 passo completo_roberta $PY scripts/train/main/m_xlmroberta.py
 passo completo_deberta $PY scripts/train/main/m_mdeberta.py
+# O tabelas.py preenche a planilha do grupo. Baixo a do Drive (resultados/), que já tem a aba
+# Parâmetros do Sandro; sem internet, o tabelas.py cria uma em branco e preenche.
+[ -f Tabelas_1_e_2.xlsx ] || curl -sSL --fail -o Tabelas_1_e_2.xlsx \
+    "https://drive.usercontent.google.com/download?id=17OlEbkrmW-QFa8ZmFZXGp0gpBrmxr52a&export=download&confirm=t" \
+    || rm -f Tabelas_1_e_2.xlsx
 passo tabelas          $PY scripts/src/tabelas.py
 passo figuras          $PY scripts/src/figures.py .
 
@@ -85,7 +90,7 @@ echo "Fim: $(agora)" >> logs/ambiente.txt
 # no formato da pasta especialistas/ do Drive.
 rm -rf para_o_drive
 mkdir -p para_o_drive/resultados para_o_drive/relatorio
-cp rotas.csv preds_*.csv conflito_*.csv tabelas.md figura*.png para_o_drive/resultados/
+cp rotas.csv preds_*.csv conflito_*.csv tabelas.md Tabelas_1_e_2.xlsx figura*.png para_o_drive/resultados/
 cp -r logs para_o_drive/resultados/
 rm -f para_o_drive/resultados/logs/*.ok
 cp docs/relatorio/secao_metodos.md para_o_drive/relatorio/
