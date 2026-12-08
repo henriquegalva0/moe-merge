@@ -4,7 +4,7 @@ Usamos avaliações de usuários em português brasileiro reunidas no arquivo `c
 
 | Domínio | Corpus de origem | Licença de origem |
 |---|---|---|
-| Produtos (b2w) | B2W-Reviews01 (Corrêa et al., 2019) | CC BY-NC-SA 4.0 |
+| Produtos (b2w) | B2W-Reviews01 (Real et al., 2019) | CC BY-NC-SA 4.0 |
 | Aplicativos (apps) | UTLC-Apps (Sousa et al., 2019) | não declarada |
 | Filmes (movies) | UTLC-Movies (Sousa et al., 2019) | não declarada |
 
@@ -23,7 +23,7 @@ A limpeza segue a mesma receita nas três famílias e nas três seeds, para que 
 3. Amostrar 13.500 textos por classe em cada domínio, com `random_state=0`, e embaralhar.
 4. Dividir na ordem: as primeiras 20.000 linhas para treino, as 2.000 seguintes para validação e as 5.000 últimas para teste.
 
-Como a amostra tem 13.500 por classe, cada divisão fica com classes balanceadas: 10.000 por classe no treino, 1.000 na validação e 2.500 no teste.
+Como a amostra tem 13.500 textos por classe e é embaralhada antes da divisão, cada divisão fica com cerca de metade de cada classe, mas não exatamente.
 
 ## Contagens
 
@@ -33,7 +33,7 @@ Depois da limpeza (sem duplicatas e sem polaridade vazia):
 |---|---|---|---|
 | Produtos | 34.429 | 79.226 | 113.655 |
 | Aplicativos | 206.719 | 538.403 | 745.122 |
-| Filmes | 129.960 | 981.748 | 1.117.708 |
+| Filmes | 129.960 | 981.748 | 1.111.708 |
 
 Os três domínios têm pelo menos 13.500 textos por classe, o mínimo necessário para a amostra. As classes são desbalanceadas na fonte: em filmes, só 12% das avaliações são negativas; em produtos, 30%. A amostragem por classe corrige isso dentro do estudo, mas significa que o modelo vê uma proporção de classes que não existe nos dados reais.
 

@@ -1,5 +1,5 @@
 """Cria a planilha com as Tabelas 1 e 2 em branco (Etapa A, item 5 do Sandro).
-Uso: .venv/bin/python criar_planilha.py -> Tabelas_1_e_2.xlsx
+Uso: python scripts/src/criar_planilha.py -> Tabelas_1_e_2.xlsx
 """
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
@@ -38,7 +38,7 @@ tabela(ws, 'Tabela 2. Teste das hipóteses (valor e IC de 95%)',
        ['Família', 'H1: Spearman [IC]', 'H2: diferença (p.p.) [IC]', 'H3: recuperação (%) [IC]',
         'Roteador: acerto (%)', 'H1', 'H2', 'H3'],
        [['BERT'], ['RoBERTa'], ['DeBERTa'], ['Decisão', '', '', '', '—']],
-       'Formato de cada célula: valor [límite inferior; limite superior]. '
+       'Formato de cada célula: valor [limite inferior; limite superior]. '
        'Limiar: H1 ≥ 0,5; H2 ≥ 1 p.p.; H3 ≥ 90%. Decisão por célula: confirmada (IC inteiro acima do limiar), '
        'refutada (IC inteiro abaixo) ou inconclusiva (IC cruza o limiar). Linha Decisão: generaliza só se confirmada nas 3 famílias. '
        'H1 é sempre exploratória (12 camadas).')

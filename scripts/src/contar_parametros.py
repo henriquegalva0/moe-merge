@@ -2,7 +2,7 @@
 
 XLM-RoBERTa: só o cabeçalho do .safetensors (8 bytes de tamanho + JSON).
 BERTimbau e mDeBERTa: baixa o pytorch_model.bin (zip + pickle) e lê as formas.
-Uso: .venv/bin/python contar_parametros.py   ->  parametros.txt
+Uso: python scripts/src/contar_parametros.py -> docs/parametros.txt
 """
 import json, struct, urllib.request, re, zipfile, pickle, io, pathlib, collections
 
@@ -104,4 +104,4 @@ for nome, (repo, arq) in MODELOS.items():
     log('  fora do modelo usado:', sorted(k for k in f if not modelo(k)))
     log()
 
-open('parametros.txt', 'w').write('\n'.join(LINHAS) + '\n')
+open('docs/parametros.txt', 'w').write('\n'.join(LINHAS) + '\n')

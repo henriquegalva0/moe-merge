@@ -1,11 +1,10 @@
 """Conferência do concatenated.csv (Etapa A, item 2 e 3 do Sandro).
 
-Roda: .venv/bin/python conferir_dados.py
-Saída: conferencia_dados.txt (mesma pasta).
+Uso: python scripts/src/conferir_dados.py -> docs/conferencia_dados.txt
 """
 import pandas as pd
 
-ARQ = 'dados/concatenated.csv'
+ARQ = 'data/main/concatenated.csv'
 DOM = 'dataset'
 LINHAS = []
 
@@ -41,7 +40,7 @@ for d in ['b2w', 'apps', 'movies']:
     vc = sub['polarity'].astype(int).value_counts().sort_index()
     minimo = int(vc.min())
     log(f'- {d}: dataset={alvo} | n={len(sub)} | por classe: {vc.to_dict()} | '
-        f'classe 1 negativo={int(vc.get(0, 0) >= 13500)} | mínimo={minimo} '
+        f'mínimo={minimo} '
         f'| {"OK" if minimo >= 13500 else "INSUFICIENTE"}')
     ok &= minimo >= 13500
 log('Mínimo de 13.500 por classe em todos os domínios:', 'SIM' if ok else 'NÃO')
@@ -53,5 +52,5 @@ log(todo.groupby(DOM)['polarity'].agg(['size', lambda s: (s.astype(int) == 0).su
                                         lambda s: (s.astype(int) == 1).sum()])
     .rename(columns={'<lambda_0>': 'negativos', '<lambda_1>': 'positivos'}).to_string())
 
-with open('conferencia_dados.txt', 'w') as f:
+with open('docs/conferencia_dados.txt', 'w') as f:
     f.write('\n'.join(LINHAS) + '\n')

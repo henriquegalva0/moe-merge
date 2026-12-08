@@ -20,9 +20,9 @@ Após dropna(review_text, polarity): 2386163
 Textos vazios (só espaço): 17
 
 Sem duplicatas de review_text, POR DOMÍNIO (o que a divisão do grupo usa):
-- b2w: dataset=['b2w'] | n=113655 | por classe: {0: 34429, 1: 79226} | classe 1 negativo=1 | mínimo=34429 | OK
-- apps: dataset=['utlc_apps'] | n=745122 | por classe: {0: 206719, 1: 538403} | classe 1 negativo=1 | mínimo=206719 | OK
-- movies: dataset=['utlc_movies'] | n=1111708 | por classe: {0: 129960, 1: 981748} | classe 1 negativo=1 | mínimo=129960 | OK
+- b2w: dataset=['b2w'] | n=113655 | por classe: {0: 34429, 1: 79226} | mínimo=34429 | OK
+- apps: dataset=['utlc_apps'] | n=745122 | por classe: {0: 206719, 1: 538403} | mínimo=206719 | OK
+- movies: dataset=['utlc_movies'] | n=1111708 | por classe: {0: 129960, 1: 981748} | mínimo=129960 | OK
 Mínimo de 13.500 por classe em todos os domínios: SIM
 
 Sem duplicatas no arquivo INTEIRO (informativo):
