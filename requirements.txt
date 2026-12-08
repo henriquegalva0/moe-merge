@@ -1,0 +1,11 @@
+torch
+transformers
+sentencepiece
+protobuf
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+openpyxl
+pytest
