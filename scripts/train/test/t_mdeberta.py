@@ -33,17 +33,19 @@ def carregar():
     return AutoModelForSequenceClassification.from_pretrained(BASE, num_labels=2)
 
 
-def treinar(dados):
+def treinar(dados, fp16=FP16):
     model = carregar().to(DEV).train()
     opt = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=0.01)
-    scaler = torch.amp.GradScaler(enabled=FP16)
+    scaler = torch.amp.GradScaler(enabled=fp16)
     for _ in range(3):
         dados = dados.iloc[torch.randperm(len(dados)).numpy()]
         for i in range(0, len(dados), 32):
             b = dados.iloc[i:i + 32]
-            with torch.autocast(DEV, dtype=torch.float16, enabled=FP16):
+            with torch.autocast(DEV, dtype=torch.float16, enabled=fp16):
                 loss = model(**lote(b.review_text), labels=torch.tensor(b.polarity.values, device=DEV)).loss
-            assert not loss.isnan(), 'loss NaN: use FP16 = False'
+            if loss.isnan():
+                assert fp16, 'loss NaN sem fp16'
+                return None
             opt.zero_grad()
             scaler.scale(loss).backward()
             scaler.step(opt)
@@ -71,7 +73,7 @@ pasta = Path(f'especialistas/{FAMILIA}/seed{SEED}')
 pasta.mkdir(parents=True, exist_ok=True)
 E = {}
 for d in DOMINIOS:
-    E[d] = treinar(treino[d])
+    E[d] = treinar(treino[d]) or treinar(treino[d], False)
     torch.save({k: v.half() for k, v in E[d].items()}, pasta / f'{d}.pt')
 
 conflito = [sum(1 - torch.cosine_similarity(tarefa(E[a], i), tarefa(E[b], i), dim=0).item()

@@ -34,6 +34,8 @@ moe-merge/
 │           ├── m_bertimbau.py
 │           ├── m_xlmroberta.py
 │           └── m_mdeberta.py
+├── tests/                       # testes de bootstrap.py e figures.py
+├── requirements.txt
 └── README.md
 ```
 
@@ -51,6 +53,21 @@ moe-merge/
 | `especialistas/<familia>/seed<s>/<dominio>.pt` | `scripts/train/` | pesos em fp16 |
 
 `<familia>` é `bert`, `roberta` ou `deberta`; `<dominio>` é `b2w`, `apps` ou `movies`.
+
+## Como rodar
+
+Precisa de GPU NVIDIA (cerca de 12 GB) e uns 15 GB livres em disco. Rode tudo da raiz do repositório.
+
+1. Instalar: `pip install -r requirements.txt`. No Windows, instale antes o PyTorch com CUDA pelo comando de [pytorch.org](https://pytorch.org/get-started/locally/).
+2. Colocar o `concatenated.csv` (Kaggle ou Drive do grupo) em `data/main/`.
+3. Roteador: `python scripts/src/router.py` gera `rotas.csv`.
+4. Pilotos (seed 0): `python scripts/train/test/t_<modelo>.py` para `bertimbau`, `xlmroberta` e `mdeberta`. Cada um mostra `k12 − k0` na validação; anote os três.
+5. Rodadas completas: `python scripts/train/main/m_<modelo>.py`. Elas usam os especialistas da seed 0 já salvos pelo piloto. Se pararem no meio, rode de novo: especialista salvo não é treinado outra vez.
+6. Tabela 2: `python scripts/src/bootstrap.py preds_<familia>.csv conflito_<familia>.csv rotas.csv` para cada família.
+7. Figuras: `python scripts/src/figures.py .`
+8. Testes: `pytest tests`.
+
+Se a *loss* virar NaN em fp16, o script treina aquele especialista de novo sem fp16. As saídas ficam na raiz e não vão para o git.
 
 ## Dados
 
