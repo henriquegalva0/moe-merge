@@ -39,7 +39,8 @@ def lote(textos):
 
 def carregar(seed):
     torch.manual_seed(seed)
-    return AutoModelForSequenceClassification.from_pretrained(BASE, num_labels=2)
+    # dtype explícito: no Transformers 5, o mDeBERTa viria em fp16 (como foi salvo) e o treino daria NaN.
+    return AutoModelForSequenceClassification.from_pretrained(BASE, num_labels=2, dtype=torch.float32)
 
 
 def treinar(dados, seed, fp16=FP16):
