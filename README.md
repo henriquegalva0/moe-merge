@@ -24,7 +24,9 @@ moe-merge/
 │   ├── src/
 │   │   ├── router.py            # roteador TF-IDF + regressão logística → rotas.csv
 │   │   ├── bootstrap.py         # Macro-F1, H1–H3 e IC de 95% → linha da Tabela 2
-│   │   └── figures.py           # Figura 1 (conflito por camada) e Figura 2 (Macro-F1)
+│   │   ├── figures.py           # Figura 1 (conflito por camada) e Figura 2 (Macro-F1)
+│   │   └── tabelas.py           # Tabelas 1 e 2 com as decisões → tabelas.md
+│   ├── rodar_tudo.sh            # roda o estudo inteiro, na ordem de "Como rodar"
 │   └── train/
 │       ├── test/                # piloto de cada família (Etapa A)
 │       │   ├── t_bertimbau.py
@@ -58,12 +60,14 @@ moe-merge/
 
 Precisa de GPU NVIDIA (cerca de 12 GB) e uns 15 GB livres em disco. Rode tudo da raiz do repositório.
 
+Tudo de uma vez, nesta ordem: `bash scripts/rodar_tudo.sh`. Ele grava um log por passo em `logs/` e, se parar, continua de onde parou ao rodar de novo. No fim, junta em `para_o_drive/` o que vai para o Drive do grupo.
+
 1. Instalar: `pip install -r requirements.txt`. No Windows, instale antes o PyTorch com CUDA pelo comando de [pytorch.org](https://pytorch.org/get-started/locally/).
 2. Colocar o `concatenated.csv` (Kaggle ou Drive do grupo) em `data/main/`.
 3. Roteador: `python scripts/src/router.py` gera `rotas.csv`.
 4. Pilotos (seed 0): `python scripts/train/test/t_<modelo>.py` para `bertimbau`, `xlmroberta` e `mdeberta`. Cada um mostra `k12 − k0` na validação; anote os três.
 5. Rodadas completas: `python scripts/train/main/m_<modelo>.py`. Elas usam os especialistas da seed 0 já salvos pelo piloto. Se pararem no meio, rode de novo: especialista salvo não é treinado outra vez.
-6. Tabela 2: `python scripts/src/bootstrap.py preds_<familia>.csv conflito_<familia>.csv rotas.csv` para cada família.
+6. Tabela 2: `python scripts/src/bootstrap.py preds_<familia>.csv conflito_<familia>.csv rotas.csv` para cada família. As Tabelas 1 e 2 completas, com a linha Decisão: `python scripts/src/tabelas.py` gera `tabelas.md`.
 7. Figuras: `python scripts/src/figures.py .`
 8. Testes: `pytest tests`.
 
