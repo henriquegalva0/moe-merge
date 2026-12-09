@@ -17,6 +17,7 @@ Os números saem no formato da planilha do grupo (vírgula decimal; "0,912 ± 0,
 "valor [inferior; superior]"), iguais no tabelas.md e na planilha. Se a planilha não
 existir na pasta, ela é criada em branco pelo criar_planilha.py antes de ser preenchida.
 """
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -60,7 +61,22 @@ def formatar_h(r, escala, casas):
     return f"{num(escala * r['estimativa'], casas)} [{num(baixo, casas)}; {num(cima, casas)}]"
 
 
-def preencher_planilha(arquivo, t1, t2, decisao):
+def lista_seeds(seeds):
+    *antes, ultima = [str(s) for s in seeds]
+    return f"{', '.join(antes)} e {ultima}" if antes else ultima
+
+
+def texto_seeds(seeds):
+    """'as seeds 0, 1 e 2', com as famílias que usaram outras entre parênteses."""
+    if not seeds:
+        return 'as seeds'
+    valores = list(seeds.values())
+    comum = max(valores, key=valores.count)
+    outras = [f'no {n}, {lista_seeds(s)}' for n, s in seeds.items() if s != comum]
+    return f'as seeds {lista_seeds(comum)}' + (f" ({'; '.join(outras)})" if outras else '')
+
+
+def preencher_planilha(arquivo, t1, t2, decisao, seeds):
     """Escreve as células das Tabelas 1 e 2, achando as linhas pelo nome na coluna A."""
     if not arquivo.exists():
         subprocess.run([sys.executable, str(Path(__file__).parent / 'criar_planilha.py')],
@@ -75,13 +91,16 @@ def preencher_planilha(arquivo, t1, t2, decisao):
             if aba == 'Tabela 2' and nome == 'Decisão':
                 for coluna, h in enumerate(('H1', 'H2', 'H3'), 2):
                     ws.cell(linha, coluna, decisao[h])
+    nota = wb['Tabela 1']['A2']
+    if isinstance(nota.value, str):  # "as seeds 0, 1 e 2", com ou sem "(no RoBERTa, ...)"
+        nota.value = re.sub(r'as seeds [\d, e]*\d( \([^)]*\))?', texto_seeds(seeds), nota.value, count=1)
     wb.save(arquivo)
 
 
 def main():
     pasta = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('.')
     rotas = pd.read_csv(pasta / 'rotas.csv')
-    t1, t2, decisoes = {}, {}, {h: {} for h in ('H1', 'H2', 'H3')}
+    t1, t2, seeds, decisoes = {}, {}, {}, {h: {} for h in ('H1', 'H2', 'H3')}
 
     for familia, nome in FAMILIAS.items():
         arq_preds, arq_conf = pasta / f'preds_{familia}.csv', pasta / f'conflito_{familia}.csv'
@@ -89,7 +108,8 @@ def main():
             print(f'{nome}: faltam {arq_preds.name} ou {arq_conf.name}; família pulada.')
             continue
         preds, conflito = pd.read_csv(arq_preds), pd.read_csv(arq_conf)
-        print(f'{nome}: calculando (seeds {sorted(int(s) for s in preds.seed.unique())})...')
+        seeds[nome] = tuple(sorted(int(s) for s in preds.seed.unique()))
+        print(f'{nome}: calculando (seeds {lista_seeds(seeds[nome])})...')
 
         f1 = f1_teste_por_seed(preds)
         t1[nome] = [media_dp(f1[c]) for c in COLUNAS_T1 + ['especialista']]
@@ -113,7 +133,7 @@ def main():
 
     decisao = {h: decisao_final(h) for h in decisoes}
     saida = '\n'.join([
-        '**Tabela 1.** Macro-F1 no teste (média ± desvio-padrão entre seeds).',
+        f'**Tabela 1.** Macro-F1 no teste, média ± desvio-padrão entre {texto_seeds(seeds)}.',
         '',
         '| Família | k = 0 | k = 4 maior | k = 4 menor | k = 4 sorteio | k = 12 | especialista |',
         '|---|---|---|---|---|---|---|',
@@ -132,7 +152,7 @@ def main():
     print(f'Gravado em {pasta / "tabelas.md"}')
 
     # Na planilha, a Tabela 1 não tem a coluna "especialista".
-    preencher_planilha(pasta / PLANILHA, {n: v[:len(COLUNAS_T1)] for n, v in t1.items()}, t2, decisao)
+    preencher_planilha(pasta / PLANILHA, {n: v[:len(COLUNAS_T1)] for n, v in t1.items()}, t2, decisao, seeds)
     print(f'Planilha preenchida: {pasta / PLANILHA}')
 
 

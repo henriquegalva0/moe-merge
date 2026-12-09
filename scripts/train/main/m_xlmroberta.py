@@ -8,7 +8,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 BASE = 'xlm-roberta-base'
 FAMILIA = 'roberta'
-SEEDS = [0, 1, 2]
+SEEDS = [0, 2, 3]  # a seed 1 foi trocada pela 3: o especialista de filmes colapsou (Métodos, desvio 6)
 FP16 = True
 DEV = 'cuda'
 DOMINIOS = ['b2w', 'apps', 'movies']

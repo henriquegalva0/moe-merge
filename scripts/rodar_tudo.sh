@@ -93,6 +93,8 @@ mkdir -p para_o_drive/resultados para_o_drive/relatorio
 cp rotas.csv preds_*.csv conflito_*.csv tabelas.md Tabelas_1_e_2.xlsx figura*.png para_o_drive/resultados/
 cp -r logs para_o_drive/resultados/
 rm -f para_o_drive/resultados/logs/*.ok
+# Saídas da primeira rodada do XLM-RoBERTa, com a seed 1 que colapsou (Métodos, desvio 6).
+[ -d rodada_original ] && cp -r rodada_original para_o_drive/resultados/
 cp docs/relatorio/secao_metodos.md para_o_drive/relatorio/
 echo
 echo "================ RESUMO ================"
